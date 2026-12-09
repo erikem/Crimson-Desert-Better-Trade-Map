@@ -1,0 +1,8 @@
+/deps/
+/out/
+/diagnostics/
+__pycache__/
+*.pyc
+*.asi
+*.obj
+*.pdb
