@@ -35,7 +35,7 @@ uv run --no-project --with numpy --with lz4 --with pillow python $exporter --gam
 if ($LASTEXITCODE -ne 0) { throw 'TRADE_CATALOG_PREPARATION_FAILED' }
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$package = Join-Path $outputRoot 'Better Trade Map-1.0.2-DMM.zip'
+$package = Join-Path $outputRoot 'Better Trade Map-1.0.0-DMM.zip'
 Copy-Item -LiteralPath $layout -Destination $package -Force
 $archive = [IO.Compression.ZipFile]::Open($package, [IO.Compression.ZipArchiveMode]::Update)
 try {

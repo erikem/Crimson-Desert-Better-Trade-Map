@@ -11,7 +11,7 @@ Compare trade prices and stock, track cargo, and find profitable routes directly
 
 ## Install
 
-Better Trade Map **1.0.2** requires **Crimson Desert 2.07.00** on Steam (Windows) and Definitive Mod Manager with its ASI loader. [Definitive Mod Manager](https://www.nexusmods.com/crimsondesert/mods/633)
+Better Trade Map **1.0.0** requires **Crimson Desert 2.07.00** on Steam (Windows) and Definitive Mod Manager with its ASI loader. [Definitive Mod Manager](https://www.nexusmods.com/crimsondesert/mods/633)
 
 1. Close the game and import the Better Trade Map DMM ZIP into DMM.
 2. Enable **both components**. Turn on **Better Trade Map** in **Mods** and **BetterTradeMap** in **ASI Mods**.
