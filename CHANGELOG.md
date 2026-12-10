@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Rename the ASI plugin to BetterTradeMap.asi so the DMM Mods and ASI Mods entries use the same mod name.
+
 ## 1.0.1
 
 - Update the world-map layout, UI font configurations, and ASI for Crimson Desert 2.07.00 on Steam (Windows).

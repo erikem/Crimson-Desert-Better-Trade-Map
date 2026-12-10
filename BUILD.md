@@ -1,4 +1,4 @@
-# Build Better Trade Map 1.0.1
+# Build Better Trade Map 1.0.2
 
 These commands are for developers and reviewers. Players import the release ZIP into DMM as described in the [README](README.md).
 
@@ -16,7 +16,7 @@ git -C deps/imgui checkout --detach 6d910d5487d11ca567b61c7824b0c78c569d62f0
 .\native\build.ps1 -MinHook '.\deps\minhook' -ImGui '.\deps\imgui' -Output '.\out\native'
 ~~~
 
-The output is `out/native/BetterTradeMapQuote.asi` and the two dependency notices. The ASI build needs Git and the x64 compiler. A game installation and DMM are needed only to run the finished mod.
+The output is `out/native/BetterTradeMap.asi` and the two dependency notices. The ASI build needs Git and the x64 compiler. A game installation and DMM are needed only to run the finished mod.
 
 ## Build the DMM ZIP
 
@@ -30,7 +30,7 @@ $game = 'C:\Program Files (x86)\Steam\steamapps\common\Crimson Desert'
 .\tools\build_dmm.ps1 -Game $game -Cdmw '.\deps\CDMW' -NativeBuild '.\out\native' -Output '.\out\dmm'
 ~~~
 
-The script generates the layout and supporting resources from the local game installation, then combines them with the compiled ASI. The deliverable is `out/dmm/Better Trade Map-1.0.1-DMM.zip`. The build command reads the game installation and writes its outputs to the specified output directory.
+The script generates the layout and supporting resources from the local game installation, then combines them with the compiled ASI. The deliverable is `out/dmm/Better Trade Map-1.0.2-DMM.zip`. The build command reads the game installation and writes its outputs to the specified output directory.
 
 ## Source layout
 

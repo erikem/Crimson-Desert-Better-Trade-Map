@@ -12,7 +12,7 @@ $expected = '9A3C2EA9EDEBD115A3BBEB5691D335D47C82FB864F604B0ED93129CF2B3ACFE3'
 if ((Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash -ne $expected) {
     throw 'TRADE_ASI_GAME_BUILD_UNSUPPORTED'
 }
-$files = @('BetterTradeMapLocale.tsv', 'BetterTradeMapCarriers.tsv', 'BetterTradeMapCursor.ani', 'BetterTradeMapQuote.asi')
+$files = @('BetterTradeMapLocale.tsv', 'BetterTradeMapCarriers.tsv', 'BetterTradeMapCursor.ani', 'BetterTradeMap.asi')
 foreach ($file in $files) {
     if ((Get-Item -LiteralPath (Join-Path $buildRoot $file)).Length -eq 0) {
         throw "TRADE_ASI_BUILD_FILE_EMPTY $file"

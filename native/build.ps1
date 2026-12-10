@@ -30,11 +30,11 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'IMGUI_BUILD_FAILED' }
     $nativeSources = @('map_quote.cpp', 'quote_host.cpp', 'trade_view.cpp', 'trade_renderer.cpp', 'trade_native_input.cpp', 'trade_cargo.cpp', 'trade_settings.cpp', 'trade_locale.cpp') |
         ForEach-Object { Join-Path $PSScriptRoot $_ }
-    & cl.exe /nologo /std:c++20 /utf-8 /O2 /MD /W4 /WX /EHsc /LD "/I$minHookRoot\include" "/I$imguiRoot" "/I$imguiRoot\backends" @nativeSources buffer.obj hook.obj trampoline.obj hde64.obj imgui.obj imgui_draw.obj imgui_tables.obj imgui_widgets.obj imgui_impl_dx12.obj imgui_impl_win32.obj bcrypt.lib d3d12.lib dxgi.lib user32.lib gdi32.lib imm32.lib dwmapi.lib /FeBetterTradeMapQuote.asi
+    & cl.exe /nologo /std:c++20 /utf-8 /O2 /MD /W4 /WX /EHsc /LD "/I$minHookRoot\include" "/I$imguiRoot" "/I$imguiRoot\backends" @nativeSources buffer.obj hook.obj trampoline.obj hde64.obj imgui.obj imgui_draw.obj imgui_tables.obj imgui_widgets.obj imgui_impl_dx12.obj imgui_impl_win32.obj bcrypt.lib d3d12.lib dxgi.lib user32.lib gdi32.lib imm32.lib dwmapi.lib /FeBetterTradeMap.asi
     if ($LASTEXITCODE -ne 0) { throw 'TRADE_NATIVE_ASI_BUILD_FAILED' }
     Copy-Item -LiteralPath (Join-Path $minHookRoot 'LICENSE.txt') -Destination 'MinHook-LICENSE.txt'
     Copy-Item -LiteralPath (Join-Path $imguiRoot 'LICENSE.txt') -Destination 'ImGui-LICENSE.txt'
-    Get-Item -LiteralPath 'BetterTradeMapQuote.asi'
+    Get-Item -LiteralPath 'BetterTradeMap.asi'
 } finally {
     Pop-Location
 }

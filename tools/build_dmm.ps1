@@ -35,15 +35,15 @@ uv run --no-project --with numpy --with lz4 --with pillow python $exporter --gam
 if ($LASTEXITCODE -ne 0) { throw 'TRADE_CATALOG_PREPARATION_FAILED' }
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$package = Join-Path $outputRoot 'Better Trade Map-1.0.1-DMM.zip'
+$package = Join-Path $outputRoot 'Better Trade Map-1.0.2-DMM.zip'
 Copy-Item -LiteralPath $layout -Destination $package -Force
 $archive = [IO.Compression.ZipFile]::Open($package, [IO.Compression.ZipArchiveMode]::Update)
 try {
     foreach ($name in @('BetterTradeMapLocale.tsv', 'BetterTradeMapCarriers.tsv', 'BetterTradeMapCursor.ani')) {
         $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, (Join-Path $generated $name), "Better Trade Map/$name")
     }
-    $asi = Join-Path $nativeRoot 'BetterTradeMapQuote.asi'
-    $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $asi, 'Better Trade Map/BetterTradeMapQuote.asi')
+    $asi = Join-Path $nativeRoot 'BetterTradeMap.asi'
+    $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $asi, 'Better Trade Map/BetterTradeMap.asi')
     foreach ($name in @('MinHook-LICENSE.txt', 'ImGui-LICENSE.txt')) {
         $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, (Join-Path $nativeRoot $name), "Better Trade Map/licenses/$name")
     }
