@@ -1,12 +1,16 @@
-# Nexus review · Better Trade Map 1.0.0
+# Release verification · Better Trade Map 1.0.1
 
-The compiled component in the DMM download is `BetterTradeMapQuote.asi`, a Windows x64 ASI plugin for the in-game trading overlay. Its complete C++ source is in [native](../native), with [build instructions](../BUILD.md) using pinned MinHook and Dear ImGui revisions.
+Better Trade Map 1.0.1 was tested by erikem on **Crimson Desert 2.07.00** on Steam (Windows). The tested ASI is the one included in the download. The subsequent package change sets the DMM author to `erikem`.
 
-| Uploaded file | SHA-256 |
+| File | SHA-256 |
 | --- | --- |
-| `Better Trade Map-1.0.0-DMM.zip` | `a760d9b304014134917ed15b8e7f49192eb25a3d858d04db641d70631b829be4` |
-| `Better Trade Map/BetterTradeMapQuote.asi` (inside the ZIP) | `3b1c1a80fa04c26687d9e3425d0b15215f8df86f8bb7b47f30b23c8c0119d273` |
+| `Better Trade Map-1.0.1-DMM.zip` | `3800321c0417eb909e0ded8819a3c0ec438536d1623c8840e668afded09e5d9c` |
+| `Better Trade Map/BetterTradeMapQuote.asi` inside the ZIP | `b1f6d7a16bf86b52a08ff473b7e92963023367ecba013eed987dc241a8995f94` |
+| Local game executable used for verification | `9a3c2ea9edebd115a3bbeb5691d335d47c82fb864f604b0ed93129cf2b3acfe3` |
 
-The ASI was built with Visual Studio Developer PowerShell 18.11.3. The same source built from the original workspace matched the released ASI except for six bytes in the PE COFF and debug-directory timestamps, at file offsets `0x108–0x10A` and `0xA1DE4–0xA1DE6`. The separate source snapshot also built successfully. MSVC output can differ when the build environment or source directory changes.
+- The ZIP contains one DMM mod folder with `modinfo.json`, the ASI, two TSV files, the game cursor, three UI replacements, and the MinHook and Dear ImGui license notices. It uses standard ZIP compression.
+- The UI replacements include the Crimson Desert world-map layout and two font configuration files modified by the [layout generator](../tools/build_native_ui_preview.py). The [build guide](../BUILD.md) regenerates them from the supported local game archives.
+- The in-game catalog probe matched 59 goods and 1,045 offers across 146 trade posts. DMM served all three UI replacements and the player's smoke test passed on the corrected ASI.
+- A second ASI build from the publication checkout used the same sources and pinned dependencies. Its differences were PE timestamps and an embedded diagnostic source path. The two builds used Visual Studio Developer PowerShell 18.11.3.
 
-The Nexus ZIP contains one mod directory with `modinfo.json`, three map and font layout files under `files/`, the ASI, two TSV data files, the game cursor, and the two library license notices. The published source repository provides the code and the inputs used to regenerate the package locally from the supported game build.
+The [v1.0.0 verification record](https://github.com/erikem/Crimson-Desert-Better-Trade-Map/blob/v1.0.0/docs/release-verification.md) documents the previous version.

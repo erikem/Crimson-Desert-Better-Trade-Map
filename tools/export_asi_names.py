@@ -26,7 +26,7 @@ def export_carriers(game, output):
     wagons = {}
     for row in rows:
         if row.string_key.startswith(("Animal_Stefero_", "Riding_Wagon_")):
-            key, = struct.unpack_from("<Q", body, row.offset + 328)
+            key, = struct.unpack_from("<Q", body, row.offset + 332)
             if key in names:
                 target = horses if row.string_key.startswith("Animal_Stefero_") else wagons
                 target[row.row_id] = " ".join(names[key].split())

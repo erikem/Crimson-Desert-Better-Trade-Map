@@ -1,4 +1,4 @@
-# Build Better Trade Map 1.0.0
+# Build Better Trade Map 1.0.1
 
 These commands are for developers and reviewers. Players import the release ZIP into DMM as described in the [README](README.md).
 
@@ -20,7 +20,7 @@ The output is `out/native/BetterTradeMapQuote.asi` and the two dependency notice
 
 ## Build the DMM ZIP
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and make it available on PATH. Use the Windows Steam installation for build **27031466**, executable **1.0.0.3850**. Build the ASI first.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and make it available on PATH. Use **Crimson Desert 2.07.00** for Steam on Windows (Steam build **27279318**, executable **1.0.0.3999**). Build the ASI first.
 
 ~~~powershell
 git clone https://github.com/Ratty123/CDMW-Full.git deps/CDMW
@@ -30,7 +30,7 @@ $game = 'C:\Program Files (x86)\Steam\steamapps\common\Crimson Desert'
 .\tools\build_dmm.ps1 -Game $game -Cdmw '.\deps\CDMW' -NativeBuild '.\out\native' -Output '.\out\dmm'
 ~~~
 
-The script generates the layout and supporting resources from the local game installation, then combines them with the compiled ASI. The deliverable is `out/dmm/Better Trade Map-1.0.0-DMM.zip`. The build command reads the game installation and writes its outputs to the specified output directory.
+The script generates the layout and supporting resources from the local game installation, then combines them with the compiled ASI. The deliverable is `out/dmm/Better Trade Map-1.0.1-DMM.zip`. The build command reads the game installation and writes its outputs to the specified output directory.
 
 ## Source layout
 
@@ -38,4 +38,4 @@ The script generates the layout and supporting resources from the local game ins
 - `tools/` contains the layout generator, catalog and localization inputs, DMM packaging, and developer diagnostics.
 - `licenses/` contains the upstream notices for the two libraries statically linked into the ASI.
 
-See [release verification](docs/release-verification.md) for the original download hashes and the build comparison.
+See [release verification](docs/release-verification.md) for the download hashes, supported executable fingerprint, and test results.

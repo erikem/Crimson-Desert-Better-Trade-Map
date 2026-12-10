@@ -11,10 +11,10 @@ Compare trade prices and stock, track cargo, and find profitable routes directly
 
 ## Install
 
-Requires Crimson Desert on Windows Steam, build **27031466** (executable **1.0.0.3850**), and Definitive Mod Manager with its ASI loader. [Definitive Mod Manager](https://www.nexusmods.com/crimsondesert/mods/633)
+Better Trade Map **1.0.1** requires **Crimson Desert 2.07.00** on Steam (Windows) and Definitive Mod Manager with its ASI loader. [Definitive Mod Manager](https://www.nexusmods.com/crimsondesert/mods/633)
 
 1. Close the game and import the Better Trade Map DMM ZIP into DMM.
-2. Enable **both components**. Turn on the layout in **Mods** and the plugin in **ASI Mods**.
+2. Enable **both components**. Turn on **Better Trade Map** in **Mods** and **BetterTradeMapQuote** in **ASI Mods**.
 3. Click **Mount Mods**, launch the game, load your save, and open the world map.
 
 To uninstall, close the game, disable both components, and apply the change in DMM.
@@ -29,10 +29,10 @@ To uninstall, close the game, disable both components, and apply the change in D
 
 ## Source and builds
 
-The [build guide](BUILD.md) covers the x64 ASI and the optional developer build of the DMM ZIP. [Release verification](docs/release-verification.md) identifies the submitted Nexus download and its ASI by SHA-256. See the [changelog](CHANGELOG.md) for release notes.
+The [build guide](BUILD.md) covers the x64 ASI and the optional developer build of the DMM ZIP. [Release verification](docs/release-verification.md) identifies the DMM download and its ASI by SHA-256. See the [changelog](CHANGELOG.md) for release notes.
 
 ## Credits
 
-Better Trade Map is an unofficial mod. Original Crimson Desert assets belong to Pearl Abyss. The plugin uses MinHook by Tsuda Kageyu and Dear ImGui by Omar Cornut and contributors. The layout builder uses Crimson Desert Mod Workbench as a separate developer dependency. [MinHook](https://github.com/TsudaKageyu/minhook) · [Dear ImGui](https://github.com/ocornut/imgui) · [Crimson Desert Mod Workbench](https://github.com/Ratty123/CDMW-Full)
+Better Trade Map is an unofficial mod by **erikem**. Original Crimson Desert assets belong to Pearl Abyss. The plugin uses MinHook by Tsuda Kageyu and Dear ImGui by Omar Cornut and contributors. The layout builder uses Crimson Desert Mod Workbench as a separate developer dependency. [MinHook](https://github.com/TsudaKageyu/minhook) · [Dear ImGui](https://github.com/ocornut/imgui) · [Crimson Desert Mod Workbench](https://github.com/Ratty123/CDMW-Full)
 
-The author has prior modding experience and led the design and in-game testing. OpenAI Codex was used to accelerate development, including generating code, interface translations and drafting documentation. AI also helped create the promotional backgrounds and page text.
+erikem has prior modding experience and led the design and in-game testing. OpenAI Codex was used to accelerate development, including generating code, interface translations and drafting documentation. AI also helped create the promotional backgrounds and page text.

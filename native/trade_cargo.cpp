@@ -107,8 +107,8 @@ TradeCargo read_trade_cargo(const std::byte* image, const void* player, std::spa
     const auto components = pointer(player, 0x68);
     const auto inventory = pointer(components, 0xb8);
     const auto clan = pointer(components, 0x110);
-    const auto characters = pointer(image, 0x73f20f8);
-    if (pointer(inventory, 0) != image + 0x5b5dc88 || pointer(clan, 0) != image + 0x5b5e5d0 ||
+    const auto characters = pointer(image, 0x70a7050);
+    if (pointer(inventory, 0) != image + 0x5ba66e8 || pointer(clan, 0) != image + 0x5ba7168 ||
         pointer(inventory, 8) != player || pointer(clan, 8) != player || !characters) {
         return failure("TRADE_CARGO_COMPONENTS_UNVERIFIED");
     }
@@ -144,7 +144,7 @@ TradeCargo read_trade_cargo(const std::byte* image, const void* player, std::spa
         result.camp_error = "TRADE_CAMP_BUCKET_UNVERIFIED";
     }
 
-    const auto item_table = pointer(image, 0x73f2158);
+    const auto item_table = pointer(image, 0x70a70b0);
     const auto item_entries = pointer(item_table, 0x18);
     std::map<std::uint16_t, std::int64_t> unpacked;
     for (const auto source : {character_inventory, personal_storage}) {

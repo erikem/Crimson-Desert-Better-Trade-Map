@@ -20,15 +20,15 @@
 namespace trade_map {
 namespace {
 
-constexpr auto store_table = 0x73fa568;
-constexpr auto item_table = 0x73f2158;
-constexpr auto npc_table = 0x73fa560;
-constexpr auto character_table = 0x73f20f8;
-constexpr auto knowledge_table = 0x73f2148;
-constexpr auto stage_table = 0x73f3e08;
-constexpr auto map_type = 0x5c19a20;
-constexpr auto widget_type = 0x6347dd0;
-constexpr auto icon_type = 0x5c1b0f8;
+constexpr auto store_table = 0x70afd80;
+constexpr auto item_table = 0x70a70b0;
+constexpr auto npc_table = 0x70afd70;
+constexpr auto character_table = 0x70a7050;
+constexpr auto knowledge_table = 0x70a70a0;
+constexpr auto stage_table = 0x70a9630;
+constexpr auto map_type = 0x5c5cd88;
+constexpr auto widget_type = 0x63281a8;
+constexpr auto icon_type = 0x5c5d378;
 
 struct Stock {
     std::uint16_t item;
@@ -94,7 +94,7 @@ const void* ptr(const void* object, std::size_t offset) {
 }
 
 const void* player_for(const std::byte* image) {
-    return ptr(ptr(ptr(image, 0x73f0cd0), 0x30), 0x50);
+    return ptr(ptr(ptr(image, 0x70a64f0), 0x30), 0x50);
 }
 
 bool map_open(const void* map) {
@@ -142,7 +142,7 @@ bool build_catalog(const std::byte* image) {
             for (std::uint32_t i = 0; i < count; ++i) {
                 const auto stock = base + i * 0x68u;
                 const auto reference = ptr(stock, 0x38);
-                if (!reference || ptr(stock, 0) != image + 0x6070970) {
+                if (!reference || ptr(stock, 0) != image + 0x60665f8) {
                     return false;
                 }
                 const auto item = read<std::uint16_t>(reference, 0x50);
@@ -179,7 +179,7 @@ bool build_catalog(const std::byte* image) {
             return true;
         }) ||
         !visit_table(image, character_table, [&](auto id, auto row) {
-            const auto found = npc_to_store.find(read<std::uint16_t>(row, 0xa2));
+            const auto found = npc_to_store.find(read<std::uint16_t>(row, 0xa4));
             if (found != npc_to_store.end()) {
                 character_to_store.emplace(id, found->second);
             }
@@ -330,7 +330,7 @@ void publish(std::shared_ptr<const TradeView> snapshot) {
 }  // namespace
 
 bool active_map(const std::byte* image, const void* expected) {
-    const auto manager = ptr(ptr(image, 0x73f0cc8), 0x10);
+    const auto manager = ptr(ptr(image, 0x70a64e8), 0x10);
     const auto list = ptr(manager, 0xb8);
     if (!list) {
         return false;
@@ -576,7 +576,7 @@ void update_trade_view(const std::byte* image, const void* map) {
     const auto player = player_for(image);
     const auto component = ptr(ptr(player, 0x68), 0x150);
     const auto levels = ptr(component, 0x18);
-    if (!levels || ptr(component, 0) != image + 0x5b5e098) {
+    if (!levels || ptr(component, 0) != image + 0x5ba6af0) {
         last_open_update.store(0, std::memory_order_relaxed);
         last_map = nullptr;
         publish(nullptr);

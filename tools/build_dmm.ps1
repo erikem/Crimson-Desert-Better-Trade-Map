@@ -10,7 +10,7 @@ $gameRoot = (Resolve-Path -LiteralPath $Game).Path
 $cdmwRoot = (Resolve-Path -LiteralPath $Cdmw).Path
 $nativeRoot = (Resolve-Path -LiteralPath $NativeBuild).Path
 $exe = Join-Path $gameRoot 'bin64/CrimsonDesert.exe'
-$expected = '08D72C2B1A7C938C50FF17B328B7F6719CCF84CEFD58C67AE8D0E68676A4F954'
+$expected = '9A3C2EA9EDEBD115A3BBEB5691D335D47C82FB864F604B0ED93129CF2B3ACFE3'
 if ((Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash -ne $expected) {
     throw 'TRADE_ASI_GAME_BUILD_UNSUPPORTED'
 }
@@ -35,7 +35,7 @@ uv run --no-project --with numpy --with lz4 --with pillow python $exporter --gam
 if ($LASTEXITCODE -ne 0) { throw 'TRADE_CATALOG_PREPARATION_FAILED' }
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$package = Join-Path $outputRoot 'Better Trade Map-1.0.0-DMM.zip'
+$package = Join-Path $outputRoot 'Better Trade Map-1.0.1-DMM.zip'
 Copy-Item -LiteralPath $layout -Destination $package -Force
 $archive = [IO.Compression.ZipFile]::Open($package, [IO.Compression.ZipArchiveMode]::Update)
 try {

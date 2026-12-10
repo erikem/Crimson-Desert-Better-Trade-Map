@@ -8,7 +8,7 @@ $gameRoot = (Resolve-Path -LiteralPath $Game).Path
 $buildRoot = (Resolve-Path -LiteralPath $Build).Path
 $pluginRoot = Join-Path $gameRoot 'bin64'
 $exe = Join-Path $pluginRoot 'CrimsonDesert.exe'
-$expected = '08D72C2B1A7C938C50FF17B328B7F6719CCF84CEFD58C67AE8D0E68676A4F954'
+$expected = '9A3C2EA9EDEBD115A3BBEB5691D335D47C82FB864F604B0ED93129CF2B3ACFE3'
 if ((Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash -ne $expected) {
     throw 'TRADE_ASI_GAME_BUILD_UNSUPPORTED'
 }

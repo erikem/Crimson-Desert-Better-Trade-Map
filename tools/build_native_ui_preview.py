@@ -19,9 +19,9 @@ MAP_PATH = "ui/bin__/worldmapview_game.uibinary"
 EDITOR_PATH = "ui/bin__/basecontrollereditor_component_game.uibinary"
 CURSOR_PATH = "ui/cursor/cd_common_mouse_cursor_normal.ani"
 CURSOR_SHA256 = "db4faec24397f47ea876b421c339963019c79eaa257cb146c8eb8c3df1f48209"
-MAP_SHA256 = "ce7d818df332b6b0d59541a9987c063e300166d47864b4ed45d5edc0a73cbceb"
+MAP_SHA256 = "10a45fb4e90dea68cfdf24483536589dd095c1bdad241263c32272c2c171deaf"
 PACKAGE = "Better Trade Map"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 SEARCH_MAX_LENGTH = 2048
 FONT_SIZES = range(12, 19)
 ACTUAL_FONT_SIZES = range(min(FONT_SIZES) - 3, max(FONT_SIZES) + 3)
@@ -869,7 +869,7 @@ def main():
     payload = encode_uibinary(document)
     if decode_uibinary(payload).data != document.data:
         raise ValueError("The trade map layout failed round trip")
-    metadata = dict(title=PACKAGE, version=VERSION, author="Better Trade Map",
+    metadata = dict(title=PACKAGE, version=VERSION, author="erikem",
                     description="Trade prices, cargo counts and buy/sell filters on the world map.")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with atomic_binary_writer(args.output) as stream:

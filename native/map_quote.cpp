@@ -10,10 +10,10 @@ namespace {
 
 constexpr std::uint16_t invalid_ordinal = 0xffff;
 constexpr auto unlimited_units = std::numeric_limits<std::uint32_t>::max();
-constexpr std::size_t client_world_root = 0x73f0d28;
-constexpr std::size_t region_table_root = 0x73f2168;
-constexpr std::size_t post_quote_enabled = 0x738d008;
-constexpr std::size_t post_quote_rate = 0x738cfb8;
+constexpr std::size_t client_world_root = 0x70a6548;
+constexpr std::size_t region_table_root = 0x70a70c0;
+constexpr std::size_t post_quote_enabled = 0x7041898;
+constexpr std::size_t post_quote_rate = 0x7041848;
 
 struct alignas(16) ItemDescriptor {
     std::array<std::byte, 0xd0> storage;
@@ -80,7 +80,7 @@ std::uint16_t territory_at(const std::byte* image, const std::array<float, 3>& p
     const auto vtable = field<const std::byte*>(field_object, 0);
     using RegionQuery = void (*)(const void*, const float*, RegionOutput*);
     const auto query = field<RegionQuery>(vtable, 0xb8);
-    if (query != callable<RegionQuery>(image, 0x23e5940)) {
+    if (query != callable<RegionQuery>(image, 0x2401c20)) {
         return invalid_ordinal;
     }
 
@@ -95,7 +95,7 @@ std::uint16_t territory_at(const std::byte* image, const std::array<float, 3>& p
     using FindRegion = const void* (*)(const void*, std::uint16_t);
     if (buffer.entries && buffer.count <= buffer.capacity) {
         for (std::uint32_t i = 0; i < buffer.count; ++i) {
-            const auto region = callable<FindRegion>(image, 0x6245c0)(region_table, buffer.entries[i]);
+            const auto region = callable<FindRegion>(image, 0x63ba70)(region_table, buffer.entries[i]);
             if (region && field<std::uint8_t>(region, 0x0d) == 5) {
                 territory = buffer.entries[i];
                 break;
@@ -104,9 +104,9 @@ std::uint16_t territory_at(const std::byte* image, const std::array<float, 3>& p
     }
 
     if (buffer.entries && buffer.entries != inline_regions.data()) {
-        callable<void (*)()>(image, 0x161f140)();
+        callable<void (*)()>(image, 0x1648f40)();
         const auto tls_array = reinterpret_cast<const void* const*>(__readgsqword(0x58));
-        const auto allocator = field<std::uint8_t>(tls_array[0], 0x20e) ? 0x4cf1d60 : 0x4cf1c60;
+        const auto allocator = field<std::uint8_t>(tls_array[0], 0x20e) ? 0x4d2d110 : 0x4d2d010;
         callable<void (*)(void*)>(image, allocator)(buffer.entries);
     }
     return territory;
@@ -144,27 +144,27 @@ bool query_map_quote(const std::byte* image, const MapQuoteRequest& request, Map
         return false;
     }
     using Multiplier = std::int64_t (*)(const void*, std::uint16_t, std::uint16_t, std::uint16_t, bool);
-    const auto multiplier = callable<Multiplier>(image, 0x251b590)(market, territory, store, item, buy);
+    const auto multiplier = callable<Multiplier>(image, 0x2537660)(market, territory, store, item, buy);
     ItemDescriptor descriptor{};
     std::int64_t amount = 0;
     bool quoted;
     if (buy) {
         using CreateFromStock = ItemDescriptor* (*)(const void*, ItemDescriptor*);
-        callable<CreateFromStock>(image, 0x297af90)(request.stock, &descriptor);
+        callable<CreateFromStock>(image, 0x299b6f0)(request.stock, &descriptor);
         using Buy = bool (*)(std::int64_t, std::uint16_t, std::uint16_t, std::uint8_t,
                              std::int64_t, std::int64_t, const ItemDescriptor*, std::int64_t*);
         const auto item_key = static_cast<std::int64_t>(field<std::int32_t>(request.item_row, 0));
         const auto subtype = field<std::uint8_t>(reference, 0x78);
-        quoted = callable<Buy>(image, 0x79a480)(item_key, territory, store, subtype, item_key,
+        quoted = callable<Buy>(image, 0x7b53f0)(item_key, territory, store, subtype, item_key,
                                               multiplier, &descriptor, &amount);
     } else {
         using CreateFromOrdinal = ItemDescriptor* (*)(ItemDescriptor*, const std::uint16_t*, std::uint64_t);
-        callable<CreateFromOrdinal>(image, 0x275bca0)(&descriptor, &item, 1);
+        callable<CreateFromOrdinal>(image, 0x277b960)(&descriptor, &item, 1);
         using Sell = bool (*)(std::int64_t*, std::uint16_t, const ItemDescriptor*, std::uint16_t,
                               std::int64_t, std::int64_t*);
-        quoted = callable<Sell>(image, 0x79a760)(&amount, territory, &descriptor, store, multiplier, &amount);
+        quoted = callable<Sell>(image, 0x7b56d0)(&amount, territory, &descriptor, store, multiplier, &amount);
     }
-    callable<void (*)(ItemDescriptor*)>(image, 0x275d400)(&descriptor);
+    callable<void (*)(ItemDescriptor*)>(image, 0x277d1b0)(&descriptor);
     if (!quoted) {
         return false;
     }
@@ -176,7 +176,7 @@ bool query_map_quote(const std::byte* image, const MapQuoteRequest& request, Map
             return false;
         }
         using FindLiveItem = const void* (*)(const void*, const void*);
-        const auto live_item = callable<FindLiveItem>(image, 0x2515860)(owner, request.stock);
+        const auto live_item = callable<FindLiveItem>(image, 0x2531960)(owner, request.stock);
         if (!live_item) {
             return false;
         }
@@ -202,7 +202,7 @@ bool query_map_quote(const std::byte* image, const MapQuoteRequest& request, Map
     const auto threshold = field<std::uint32_t>(request.stock, 0x24);
     if (threshold != unlimited_units) {
         using MarketCounter = std::int64_t (*)(const void*, const void*);
-        const auto counter = callable<MarketCounter>(image, 0x1a41f50)(request.player, request.stock);
+        const auto counter = callable<MarketCounter>(image, 0x1a6ed30)(request.player, request.stock);
         if (counter < 0) {
             return false;
         }
@@ -214,7 +214,7 @@ bool query_map_quote(const std::byte* image, const MapQuoteRequest& request, Map
             field<std::uint32_t>(request.stock, 0x28) < field<std::uint32_t>(request.store_row, 0x58);
         if ((!buy || adjust_card) && field<std::uint8_t>(image, post_quote_enabled)) {
             using ApplyMultiplier = std::int64_t (*)(std::int64_t, std::int64_t);
-            const auto adjusted = callable<ApplyMultiplier>(image, 0x2516210)(
+            const auto adjusted = callable<ApplyMultiplier>(image, 0x2532310)(
                 amount, field<std::int32_t>(image, post_quote_rate));
             if (!buy) {
                 over_limit_amount = adjusted;
