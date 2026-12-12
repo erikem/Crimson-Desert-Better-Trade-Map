@@ -5,6 +5,7 @@
 #include "map_quote.h"
 #include "trade_cargo.h"
 #include "trade_view.h"
+#include "game_addresses.h"
 
 #include <algorithm>
 #include <atomic>
@@ -20,15 +21,15 @@
 namespace trade_map {
 namespace {
 
-constexpr auto store_table = 0x70afd80;
-constexpr auto item_table = 0x70a70b0;
-constexpr auto npc_table = 0x70afd70;
-constexpr auto character_table = 0x70a7050;
-constexpr auto knowledge_table = 0x70a70a0;
-constexpr auto stage_table = 0x70a9630;
-constexpr auto map_type = 0x5c5cd88;
-constexpr auto widget_type = 0x63281a8;
-constexpr auto icon_type = 0x5c5d378;
+const auto& store_table = game_address_ref(GameAddress::store_table);
+const auto& item_table = game_address_ref(GameAddress::item_table);
+const auto& npc_table = game_address_ref(GameAddress::npc_table);
+const auto& character_table = game_address_ref(GameAddress::character_table);
+const auto& knowledge_table = game_address_ref(GameAddress::knowledge_table);
+const auto& stage_table = game_address_ref(GameAddress::stage_table);
+const auto& map_type = game_address_ref(GameAddress::world_map_vtable);
+const auto& widget_type = game_address_ref(GameAddress::widget_vtable);
+const auto& icon_type = game_address_ref(GameAddress::map_icon_vtable);
 
 struct Stock {
     std::uint16_t item;
@@ -94,7 +95,7 @@ const void* ptr(const void* object, std::size_t offset) {
 }
 
 const void* player_for(const std::byte* image) {
-    return ptr(ptr(ptr(image, 0x70a64f0), 0x30), 0x50);
+    return ptr(ptr(ptr(image, game_address(GameAddress::player_root)), 0x30), 0x50);
 }
 
 bool map_open(const void* map) {
@@ -142,7 +143,7 @@ bool build_catalog(const std::byte* image) {
             for (std::uint32_t i = 0; i < count; ++i) {
                 const auto stock = base + i * 0x68u;
                 const auto reference = ptr(stock, 0x38);
-                if (!reference || ptr(stock, 0) != image + 0x60665f8) {
+                if (!reference || ptr(stock, 0) != image + game_address(GameAddress::stock_vtable)) {
                     return false;
                 }
                 const auto item = read<std::uint16_t>(reference, 0x50);
@@ -330,7 +331,7 @@ void publish(std::shared_ptr<const TradeView> snapshot) {
 }  // namespace
 
 bool active_map(const std::byte* image, const void* expected) {
-    const auto manager = ptr(ptr(image, 0x70a64e8), 0x10);
+    const auto manager = ptr(ptr(image, game_address(GameAddress::game_systems)), 0x10);
     const auto list = ptr(manager, 0xb8);
     if (!list) {
         return false;
@@ -576,7 +577,7 @@ void update_trade_view(const std::byte* image, const void* map) {
     const auto player = player_for(image);
     const auto component = ptr(ptr(player, 0x68), 0x150);
     const auto levels = ptr(component, 0x18);
-    if (!levels || ptr(component, 0) != image + 0x5ba6af0) {
+    if (!levels || ptr(component, 0) != image + game_address(GameAddress::knowledge_vtable)) {
         last_open_update.store(0, std::memory_order_relaxed);
         last_map = nullptr;
         publish(nullptr);

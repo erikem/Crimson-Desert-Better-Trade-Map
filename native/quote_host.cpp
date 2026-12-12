@@ -1,10 +1,10 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
-#include <bcrypt.h>
 #include <MinHook.h>
 
 #include "trade_view.h"
 #include "trade_native_input.h"
+#include "game_addresses.h"
 
 #include <array>
 #include <cstring>
@@ -15,24 +15,20 @@ HCURSOR load_native_panel_cursor();
 
 namespace {
 
-constexpr std::array<unsigned char, 32> verified_image{
-    0x9a, 0x3c, 0x2e, 0xa9, 0xed, 0xeb, 0xd1, 0x15, 0xa3, 0xbb, 0xeb, 0x56, 0x91, 0xd3, 0x35, 0xd4,
-    0x7c, 0x82, 0xfb, 0x86, 0x4f, 0x60, 0x4b, 0x0e, 0xd9, 0x31, 0x29, 0xcf, 0x2b, 0x3a, 0xcf, 0xe3,
-};
 constexpr std::array<unsigned char, 15> update_prologue{
     0x48, 0x8b, 0xc4, 0x48, 0x89, 0x58, 0x08, 0x48, 0x89, 0x68, 0x10, 0x48, 0x89, 0x70, 0x20,
 };
-constexpr std::size_t world_map_vtable = 0x5c5cd88;
-constexpr std::size_t map_update = 0x1007eb0;
+const auto& world_map_vtable = game_address_ref(GameAddress::world_map_vtable);
+const auto& map_update = game_address_ref(GameAddress::map_update);
 using Update = void (*)(void*, float);
 Update original_update = nullptr;
-constexpr std::size_t map_pointer_event = 0x101ce80;
+const auto& map_pointer_event = game_address_ref(GameAddress::map_pointer_event);
 constexpr std::array<unsigned char, 14> pointer_event_prologue{
     0x48, 0x85, 0xd2, 0x0f, 0x84, 0xf9, 0x02, 0x00, 0x00, 0x48, 0x89, 0x5c, 0x24, 0x08
 };
 using PointerEvent = void (*)(void*, const void*);
 PointerEvent original_pointer_event = nullptr;
-constexpr std::size_t game_set_cursor_import = 0x57f66a0;
+const auto& game_set_cursor_import = game_address_ref(GameAddress::set_cursor_import);
 using SetCursorFunction = HCURSOR (WINAPI*)(HCURSOR);
 SetCursorFunction original_game_set_cursor = nullptr;
 HCURSOR panel_game_cursor = nullptr;
@@ -104,41 +100,16 @@ bool install_game_cursor_override() {
     return restored && previous == reinterpret_cast<void*>(expected);
 }
 
-bool verify_image() {
-    wchar_t path[32768];
-    const auto length = GetModuleFileNameW(nullptr, path, static_cast<DWORD>(std::size(path)));
-    if (!length || length == std::size(path)) {
+bool locate_game(const std::byte* loaded) {
+    wchar_t executable[32768];
+    const auto length = GetModuleFileNameW(nullptr, executable, static_cast<DWORD>(std::size(executable)));
+    wchar_t app_data[32768];
+    const auto app_length = GetEnvironmentVariableW(L"LOCALAPPDATA", app_data, static_cast<DWORD>(std::size(app_data)));
+    if (!length || length >= std::size(executable) || !app_length || app_length >= std::size(app_data)) {
         return false;
     }
-    const auto file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
-                                  FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, nullptr);
-    if (file == INVALID_HANDLE_VALUE) {
-        return false;
-    }
-    BCRYPT_ALG_HANDLE algorithm = nullptr;
-    BCRYPT_HASH_HANDLE hash = nullptr;
-    bool ok = BCryptOpenAlgorithmProvider(&algorithm, BCRYPT_SHA256_ALGORITHM, nullptr, 0) >= 0 &&
-              BCryptCreateHash(algorithm, &hash, nullptr, 0, nullptr, 0, 0) >= 0;
-    std::array<unsigned char, 65536> bytes;
-    while (ok) {
-        DWORD size = 0;
-        ok = ReadFile(file, bytes.data(), static_cast<DWORD>(bytes.size()), &size, nullptr) != 0;
-        if (!ok || size == 0) {
-            break;
-        }
-        ok = BCryptHashData(hash, bytes.data(), size, 0) >= 0;
-    }
-    std::array<unsigned char, 32> digest{};
-    ok = ok && BCryptFinishHash(hash, digest.data(), static_cast<ULONG>(digest.size()), 0) >= 0 &&
-         digest == verified_image;
-    if (hash) {
-        BCryptDestroyHash(hash);
-    }
-    if (algorithm) {
-        BCryptCloseAlgorithmProvider(algorithm, 0);
-    }
-    CloseHandle(file);
-    return ok;
+    const auto cache = std::filesystem::path(app_data) / L"BetterTradeMap" / L"addresses";
+    return resolve_game_addresses(executable, cache, loaded);
 }
 
 DWORD WINAPI start(void*) {
@@ -148,9 +119,13 @@ DWORD WINAPI start(void*) {
         return 1;
     }
     image = reinterpret_cast<const std::byte*>(GetModuleHandleW(nullptr));
-    const auto target = image ? const_cast<std::byte*>(image + map_update) : nullptr;
+    if (!image || !locate_game(image)) {
+        report_trade_ui(L"TRADE_GAME_COMPATIBILITY_UNVERIFIED");
+        return 1;
+    }
+    const auto target = const_cast<std::byte*>(image + map_update);
     void* trampoline = nullptr;
-    const bool verified = image && verify_image() && field<const void*>(image, world_map_vtable + 0x120) == target &&
+    const bool verified = field<const void*>(image, world_map_vtable + 0x120) == target &&
         std::memcmp(target, update_prologue.data(), update_prologue.size()) == 0;
     bool ready = verified && MH_Initialize() == MH_OK &&
         MH_CreateHook(target, reinterpret_cast<void*>(&update), &trampoline) == MH_OK;

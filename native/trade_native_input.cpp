@@ -7,6 +7,7 @@
 #include "trade_view.h"
 #include "trade_locale.h"
 #include "trade_settings.h"
+#include "game_addresses.h"
 
 #include <algorithm>
 #include <cmath>
@@ -26,11 +27,11 @@
 namespace trade_map {
 namespace {
 
-constexpr std::size_t widget_vtable = 0x63281a8;
-constexpr std::size_t add_style_class = 0x3a9eff0;
-constexpr std::size_t remove_style_class = 0x3a9f090;
-constexpr std::size_t order_style_classes = 0x3a9fa10;
-constexpr std::size_t apply_style = 0x3a9ade0;
+const auto& widget_vtable = game_address_ref(GameAddress::widget_vtable);
+const auto& add_style_class = game_address_ref(GameAddress::add_style_class);
+const auto& remove_style_class = game_address_ref(GameAddress::remove_style_class);
+const auto& order_style_classes = game_address_ref(GameAddress::order_style_classes);
+const auto& apply_style = game_address_ref(GameAddress::apply_style);
 constexpr std::string_view panel_id = "BtmNativePanel";
 constexpr std::string_view filter_prefix = "BtmNativeFilter_";
 constexpr std::string_view row_prefix = "BtmNativeRow_";
@@ -928,7 +929,7 @@ bool valid_rect(const NativeRect& rect) {
 }
 
 void* find_search_editor(const std::byte* image, const void* search) {
-    constexpr std::size_t editor_vtable = 0x6323678;
+    const auto editor_vtable = game_address(GameAddress::editor_vtable);
     const auto extra = field<const void*>(search, 0xa0);
     const auto child = extra ? field<const void*>(extra, 0x70) : nullptr;
     const auto editor = child ? field<void*>(child, 0xe0) : nullptr;
@@ -942,10 +943,10 @@ void* find_search_editor(const std::byte* image, const void* search) {
 class NativeString {
 public:
     NativeString(const std::byte* image, const std::string& text) :
-        image_(image), value(image + 0x6ece3d8) {
-        reinterpret_cast<void (*)(const void**, const char*)>(image_ + 0x488c60)(&value, text.c_str());
+        image_(image), value(image + game_address(GameAddress::empty_string)) {
+        reinterpret_cast<void (*)(const void**, const char*)>(image_ + game_address(GameAddress::make_string))(&value, text.c_str());
     }
-    ~NativeString() { reinterpret_cast<void (*)(const void**)>(image_ + 0x3f8e10)(&value); }
+    ~NativeString() { reinterpret_cast<void (*)(const void**)>(image_ + game_address(GameAddress::destroy_string))(&value); }
     NativeString(const NativeString&) = delete;
     NativeString& operator=(const NativeString&) = delete;
 
@@ -968,7 +969,7 @@ bool write_search_text(const std::byte* image, const void* search, const std::st
         const void* value;
     } event{{}, false, payload.value};
     static_assert(offsetof(decltype(event), value) == 0x18);
-    reinterpret_cast<void (*)(void*, void*)>(image + 0x43b5050)(editor, &event);
+    reinterpret_cast<void (*)(void*, void*)>(image + game_address(GameAddress::editor_event))(editor, &event);
     return event.handled;
 }
 
@@ -1009,8 +1010,8 @@ bool insert_search_separator(const std::byte* image, const void* search, unsigne
     const unsigned caret = selection.first + count;
     std::memcpy(static_cast<std::byte*>(editor) + 0xd8, &caret, sizeof(caret));
     std::memcpy(static_cast<std::byte*>(editor) + 0xdc, &caret, sizeof(caret));
-    reinterpret_cast<void (*)(void*, unsigned, unsigned)>(image + 0x43b8f50)(editor, caret, caret);
-    reinterpret_cast<void (*)(void*)>(image + 0x43b9d80)(editor);
+    reinterpret_cast<void (*)(void*, unsigned, unsigned)>(image + game_address(GameAddress::editor_selection))(editor, caret, caret);
+    reinterpret_cast<void (*)(void*)>(image + game_address(GameAddress::editor_refresh))(editor);
     return true;
 }
 
@@ -1019,7 +1020,7 @@ bool write_widget_text(const std::byte* image, const void* widget, const std::st
         return false;
     }
     reinterpret_cast<void (*)(const void*, const char*, bool, std::uint8_t)>(
-        image + 0x44048f0)(widget, text.c_str(), false, 0);
+        image + game_address(GameAddress::widget_text))(widget, text.c_str(), false, 0);
     return true;
 }
 

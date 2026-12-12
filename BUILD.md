@@ -20,7 +20,7 @@ The output is `out/native/BetterTradeMap.asi` and the two dependency notices. Th
 
 ## Build the DMM ZIP
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and make it available on PATH. Use **Crimson Desert 2.07.00** for Steam on Windows (Steam build **27279318**, executable **1.0.0.3999**). Build the ASI first.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and make it available on PATH. Use **Crimson Desert 2.07.01** for Steam on Windows (Steam build **27311695**, executable **1.0.0.4014**). Build the ASI first.
 
 ~~~powershell
 git clone https://github.com/Ratty123/CDMW-Full.git deps/CDMW
